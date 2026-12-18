@@ -1,213 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <data>
-    <!--NUEVO ESTRUCTURA DEL CRM LEAD-->
-        <record model="ir.ui.view" id="estructura_crm_mod">
-            <field name="name">estructura_crm</field>
-            <field name="model">crm.lead</field>
-            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
-            <field name="arch" type="xml">
-
-                <field name="partner_id" position="attributes">
-                    <attribute name="string">Razón social</attribute>
-                </field> 
-
-                <xpath expr="//div[@class='oe_title']" position="replace">
-                    <div class="oe_title"> 
-                        <label for="name" class="oe_edit_only" string="Proyecto"/>
-                        <h1><field name="name" placeholder="Describe el lead..."/></h1>
-
-                        <h2 class="o_row no-gutters align-items-end">
-                                <div class="col" attrs="{'invisible': [('type', '=', 'lead')]}">
-                                    <label for="expected_revenue" class="oe_edit_only" />
-                                    <div class="o_row">
-                                        <field name="company_currency" invisible="1"/>
-                                        <field name="expected_revenue" class="oe_inline" widget='monetary' options="{'currency_field': 'company_currency'}"/>
-                                        <span class="oe_grey p-2" groups="crm.group_use_recurring_revenues"> + </span>
-                                        <span class="oe_grey p-2" groups="!crm.group_use_recurring_revenues"> at </span>
-                                    </div>
-                                </div>
-                                <div class="col" attrs="{'invisible': [('type', '=', 'lead')]}" groups="crm.group_use_recurring_revenues">
-                                    <div class="o_row">
-                                        <field name="recurring_revenue" class="pr-2 oe_inline" widget="monetary" options="{'currency_field': 'company_currency'}"/>
-                                    </div>
-                                </div>
-                                <div class="col" attrs="{'invisible': [('type', '=', 'lead')]}" groups="crm.group_use_recurring_revenues">
-                                    <div class="o_row">
-                                        <field name="recurring_plan" class="oe_inline" placeholder="E.g. Monthly"
-                                               attrs="{'required': [('recurring_revenue', '!=', 0)]}" options="{'no_create': True, 'no_open': True}"/>
-                                        <span class="oe_grey p-2"> at </span>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="oe_edit_only d-flex align-items-center">
-                                        <label for="probability"/>
-                                        <button class="btn btn-link" name="action_set_automated_probability" type="object"
-                                                attrs="{'invisible': [('is_automated_probability', '=', True)]}">
-                                            <i class="fa fa-gear" role="img" title="Switch to automatic probability" aria-label="Switch to automatic probability"></i>
-                                        </button>
-                                        <small class="oe_grey h6 mb0" attrs="{'invisible': [('is_automated_probability', '=', True)]}">
-                                            <field class="mb0" name="automated_probability" force_save="1"/> %%
-                                        </small>
-                                    </div>
-                                    <div id="probability" class="o_row d-flex">
-                                        <field name="is_automated_probability" invisible="1"/>
-                                        <field name="probability" widget="float" class="oe_inline"/>
-                                        <span class="oe_grey"> %%</span>
-                                    </div>
-                                </div>
-                            </h2>
-                    </div>
-                </xpath>
-
-                <xpath expr="//group[@name='lead_priority']" position="before">
-                    <group string="Tracking" name="categorization">
-                        <field name="company_id"
-                            groups="base.group_multi_company"
-                            options="{'no_create': True}"/>
-                        <field name="campaign_id" />
-                        <field name="medium_id"/>
-                        <field name="source_id"/>
-                        <field name="referred"/>
-                    </group>
-                </xpath>
-
-                <xpath expr="//page[@name='extra']" position="replace">
-                    <page name="extra" string="Extra Info">
-                        <group>
-                            <group string="Email" groups="base.group_no_one">
-                                <field name="message_bounce" readonly="1"/>
-                            </group>
-                            <group string="Analysis" groups="base.group_no_one">
-                                <field name="date_open"/>
-                                <field name="date_closed"/>
-                                <field name="probability"/>
-                            </group>
-                        </group>
-                    </page>
-                </xpath>
-
-                <xpath expr="//field[@name='partner_id']" position="before">
-                    <field name="date_now" attrs="{'invisible': [('type', '=', 'opportunity')]}" required="1"/>
-                </xpath>
-
-                <xpath expr="//field[@name='date_deadline']" position="after">
-                    <field name="date_now" attrs="{'invisible': [('type', '=', 'lead')]}" required="1"/>
-                </xpath>
-                
-            </field>
-        </record>
-
-    <!--  AGREGAMOS LA FECHA DE LEAD EN EL LEAD -->
-    <record model="ir.ui.view" id="kanban_new_field">
-      <field name="name">New Kanban</field>
-      <field name="model">crm.lead</field>
-      <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
-      <field name="arch" type="xml">
-        <xpath expr="//field[@name='name']" position="after">
-            <br/>
-            <field name="date_now"/>
-        </xpath>
-      </field>
+    <record id="estructura_crm_mod" model="ir.ui.view">
+        <field name="name">estructura_crm</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='lead_partner']/field[@name='partner_name']" position="before">
+                <field name="date_now"/>
+            </xpath>
+            <xpath expr="//group[@name='lead_info']/field[@name='function']" position="after">
+                <field name="mobile" widget="phone"/>
+            </xpath>
+            <xpath expr="//group[@name='opportunity_partner']/field[@name='partner_id']" position="after">
+                <field name="date_now"/>
+                <field name="mobile" widget="phone"/>
+            </xpath>
+            <!-- 19.0-neutralized: reemplazos completos de oe_title, page[@name='extra'],
+                 etiquetas y required="1" en date_now deshabilitados hasta decisión del cliente en 19.0. -->
+        </field>
     </record>
 
-    <!--  NUEVOS CAMPOS EN LA VISTA TREE DEL CRM  -->
+    <record id="kanban_new_field" model="ir.ui.view">
+        <field name="name">New Kanban</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="date_now"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="crm_case_tree_view_leads_2" model="ir.ui.view">
         <field name="name">crm.lead.tree.lead</field>
         <field name="model">crm.lead</field>
         <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
         <field name="arch" type="xml">
-            <xpath expr="//tree[1]" position="replace">
-                <tree string="Leads" decoration-bf="message_needaction==True" decoration-muted="probability == 100">
-                <field name="date_deadline" invisible="1"/>
-                <field name="create_date" string="Fecha de lead"/>
-                <field name="name" string="Tipo de proyecto"/>
-                <field name="user_id" string="Asesor"/>
-                <field name="partner_name" string="Empresa"/>
-                <field name="contact_name" string="Contacto"/>
-                <field name="city"/>
-                <field name="state_id" string="Estado"/>
-                <field name="country_id"/>
-                <field name="email_from"/>
-                <field name="phone"/>
-                <field name="user_id" invisible="1"/>
-                <field name="partner_id" invisible="1"/>
-                <field name="team_id"/>
-                <field name="team_id" string="Oficina de contacto"/>
-                <field name="active" invisible="1"/>
-                <field name="probability" invisible="1"/>
-                <field name="campaign_id" invisible="1"/>
-                <field name="referred" invisible="1"/>
-                <field name="medium_id" invisible="1"/>
-                <field name="message_needaction" invisible="1"/>
-                <field name="medium_id" string="Tipo de lead"/>
-            </tree>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="date_now" optional="show"/>
+                <field name="mobile" optional="hide"/>
             </xpath>
         </field>
     </record>
-
-    <!--  CAMBIAR EL TEXTO DEL BOTON DE LA ACTIVIDA DE UN FLUJO DEL CRM  -->
-    <record id="mail_crm_fields_attrs" model="ir.ui.view">
-        <field name="name">Fields mail</field>
-        <field name="model">mail.activity</field>
-        <field name="inherit_id" ref="mail.mail_activity_view_form_popup"/>
-        <field name="arch" type="xml">
-            <xpath expr="//button[@name='action_done_schedule_next']" position="attributes">
-                <attribute name="string">¡Hecho!, próximo seguimiento</attribute>
-            </xpath>
-        </field>
-    </record>
-
-    <!-- AGREMAMOS UN ATRIBUTO DE TIPO GROUPS A PROBABILITY EN LA FICHA DE OPORTUNIDAD, PARA QUE SOLO PUEDA SER VISIBLE POR EL RESPOSABLE DE VENTAS  -->
-   <!--  <record id="probability_field" model="ir.ui.view">
-        <field name="name">crm.lead.probabi</field>
-        <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_case_form_view_oppor"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='probability']" position="attributes">
-                <attribute name="groups">sales_team.group_sale_manager</attribute>
-            </xpath>
-            <xpath expr="//page[@name='lead']" position="replace">
-                <page name="lead" string="Followup">
-                    <group>
-                        <group string="Initial Contact Information">
-                            <field name="partner_name"/>
-                            <label for="street" string="Address"/>
-                            <div class="o_address_format">
-                                <field name="street" placeholder="Street..." class="o_address_street"/>
-                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
-                                <field name="city" placeholder="City" class="o_address_city"/>
-                                <field name="state_id" class="o_address_state" placeholder="State" options='{"no_open": True}'/>
-                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
-                                <field name="country_id" placeholder="Country" class="o_address_country" options='{"no_open": True, "no_create": True}'/>
-                            </div>
-                            <field name="website" widget="url" placeholder="e.g. www.odoo.com"/>
-                        </group>
-
-                        <group class="mt48">
-                            <label for="contact_name"/>
-                            <div class="o_row">
-                                <field name="contact_name"/>
-                                <field name="title" placeholder="Title" domain="[]" options='{"no_open": True}'/>
-                            </div>
-                            <field name="function"/>
-                            <field name="mobile" widget="phone"/>
-                        </group>
-                        <group string="Marketing">
-                            <field name="campaign_id" />
-                            <field name="medium_id" />
-                            <field name="source_id" invisible="1"/>
-                        </group>
-                        <group string="Misc" name="Misc">
-                            <field name="day_open" groups="base.group_no_one"/>
-                            <field name="day_close" groups="base.group_no_one"/>
-                            <field name="referred"/>
-                            <field name="type" invisible="1"/>
-                        </group>
-                    </group>
-                </page>
-            </xpath>
-        </field>
-    </record> -->
-
-  </data>
 </odoo>
